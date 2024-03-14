@@ -1,43 +1,10 @@
-#!/usr/bin/env python
 import torch
 
 class UNet(torch.nn.Module):
-    """
-    Module to implement simple LeNet type convnet.
-
-    Attributes:
-
-    in_channels: int
-        Number of channels in the input.
-    out_channels_1: int
-        Number of output channels of first convolutional layer.
-    out_channels_2: int
-        Number of output channels of second convolutional layer.
-    kernel_size_1: int
-        Kernel size of first convolutional layer.
-    kernel_size_2: int
-        Kernel size of second convolutional layer.
-    n_hidden: int
-        Number of hidden layers in the Linear layer.
-    n_classes: int
-        Number of output units (classes).
-    conv: Module
-        Convolutional part of the model.
-    dense: Module
-        Fully connected part of the model.
-
-    Methods:
-
-    forward:
-        Compute the output of the model.
-
-    """
-
-
     def __init__(self):
         super().__init__()
 
-        self.conv = torch.nn.Sequential(torch.nn.Conv1d(6, 32, 3, stride=1, padding="same"),
+        self.unet = torch.nn.Sequential(torch.nn.Conv1d(6, 32, 3, stride=1, padding="same"),
                                         torch.nn.BatchNorm1d(32),
                                         torch.nn.ReLU(),
                                         torch.nn.Conv1d(32, 32, 3, stride=1, padding="same"),
@@ -77,24 +44,40 @@ class UNet(torch.nn.Module):
                                         torch.nn.ReLU(),
                                         
                                         torch.nn.Conv1d(32, 6, 1, stride=1, padding="same"),
+                                        torch.nn.BatchNorm1d(6),
+                                        
+                                        # torch.nn.ReLU(),
+                                        torch.nn.Sigmoid(),
                                        )
-
+        # for layer in self.conv.children():
+        #     if isinstance(layer, torch.nn.Conv1d):
+        #         torch.nn.init.normal_(layer.weight, mean=0, std=0.001)
+        #         torch.nn.init.normal_(layer.bias, mean=0, std=0.001)
                                         
     def forward(self, x):
-        """
-        Compute the output of the model
+        out = self.unet(x)
+        return out
 
-        Parameters
+    
+class MLP(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
 
-        x: Tensor shape (batch_size, n_channels, 14, 14)
-            Input to the model
-        
-        Returns
-
-        out: Tensor shape (batch_size, n_classes)
-            Predictions of the model
-
-        """
-
-        out = self.conv(x)
+        self.mlp = torch.nn.Sequential(torch.nn.Linear(6, 32),
+                                        # torch.nn.BatchNorm1d(32),
+                                        torch.nn.ReLU(),
+                                        torch.nn.Linear(32, 64),
+                                        # torch.nn.BatchNorm1d(64),
+                                        torch.nn.ReLU(),
+                                        torch.nn.Linear(64, 1),
+                                        # torch.nn.Sigmoid(),                                        
+                                       )
+        # for layer in self.conv.children():
+        #     if isinstance(layer, torch.nn.Conv1d):
+        #         torch.nn.init.normal_(layer.weight, mean=0, std=0.001)
+        #         torch.nn.init.normal_(layer.bias, mean=0, std=0.001)
+                                        
+    def forward(self, x):
+        out = self.mlp(x)
+        out = out.view(-1)
         return out
