@@ -836,3 +836,8 @@ data/data_vectors/ATEL_12289.dat.npy filter=lfs diff=lfs merge=lfs -text
 data/data_vectors/ATEL_12260.dat.npy filter=lfs diff=lfs merge=lfs -text
 data/data_vectors/ATEL_12155.dat.npy filter=lfs diff=lfs merge=lfs -text
 data/data_vectors/ATEL_11365.dat.npy filter=lfs diff=lfs merge=lfs -text
+scripts/target.dat filter=lfs diff=lfs merge=lfs -text
+scripts/UNET_MODEL_14_03_2024_30_EPOCHS_BS_2_LR_1_1 filter=lfs diff=lfs merge=lfs -text
+scripts/UNET_MODEL_14_03_2024_30_EPOCHS_BS_2_LR_0.1_1 filter=lfs diff=lfs merge=lfs -text
+scripts/UNET_MODEL_14_03_2024_30_EPOCHS_BS_10_LR_2_0 filter=lfs diff=lfs merge=lfs -text
+scripts/output.dat filter=lfs diff=lfs merge=lfs -text
