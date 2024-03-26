@@ -63,13 +63,9 @@ class MLP(torch.nn.Module):
     def __init__(self):
         super().__init__()
 
-        self.mlp = torch.nn.Sequential(torch.nn.Linear(6, 32),
-                                        # torch.nn.BatchNorm1d(32),
+        self.mlp = torch.nn.Sequential(torch.nn.Linear(6, 1024),
                                         torch.nn.ReLU(),
-                                        torch.nn.Linear(32, 64),
-                                        # torch.nn.BatchNorm1d(64),
-                                        torch.nn.ReLU(),
-                                        torch.nn.Linear(64, 1),
+                                        torch.nn.Linear(1024, 1),
                                         # torch.nn.Sigmoid(),                                        
                                        )
         # for layer in self.conv.children():

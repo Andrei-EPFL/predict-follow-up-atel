@@ -1,6 +1,7 @@
 import torch
 import os
 import argparse
+import torch.nn.functional as F
 from torchsummary import summary
 from torcheval.metrics import BinaryF1Score, BinaryAccuracy
 
@@ -29,64 +30,62 @@ print(f"The model has: {pytorch_total_params} params and {pytorch_total_params_r
 learning_rate=1e-2
 criterion = torch.nn.BCEWithLogitsLoss()
 optimizer = torch.optim.SGD(model.parameters(), lr = learning_rate)
-scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, 'min', verbose=True)
+scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, 'min')
 metric = BinaryF1Score(threshold=0.5)
 # metric = BinaryAccuracy(threshold=0.5)
 
-train_input, train_target, validation_input, validation_target = provide_labeled_concepts()
-# print(input_.size(), target_.size())
+train_input, train_target, validation_input, validation_target, l_t_1, l_t_0 = provide_labeled_concepts()
 
-
-n_epochs = 300
+n_epochs = 100
 batch_size = 2
 
-# print(validation_target.shape)
-# tmp = torch.zeros_like(validation_target)
-# tmp_loss = criterion(tmp, validation_target)
-
-# # print(tmp_loss)
 all_train_losses = []
 all_validation_losses = []
 
 for epoch in range(n_epochs):
     train_losses = []
-    for batch in range(0, 16, batch_size):
+    for batch in range(0, l_t_1 + l_t_0, batch_size):
 
         model.train()
+        weight = ((l_t_0 / l_t_1) ** train_target.narrow(0, batch, batch_size))
         output = model(train_input.narrow(0, batch, batch_size))
         
-        loss = criterion(output, train_target.narrow(0, batch, batch_size))
+        loss = F.binary_cross_entropy_with_logits(output, train_target.narrow(0, batch, batch_size), weight=weight)
         
-        # metric.update(torch.sigmoid(output), train_target.narrow(0, batch, batch_size))
+        # loss = criterion(output, train_target.narrow(0, batch, batch_size), weight=weight)
+        
+#         # metric.update(torch.sigmoid(output), train_target.narrow(0, batch, batch_size))
 
-        train_losses.append(loss.item())
+#         train_losses.append(loss.item())
         
         model.zero_grad()
         loss.backward()
         optimizer.step()
         
     with torch.no_grad():
+        print(f"Epoch: {epoch}")
         model.eval()
         out = model(train_input)
-        # metric.update(torch.sigmoid(out), train_target)
-        train_loss = criterion(out, train_target)
-        
-        if epoch == 199:
-            print(torch.sigmoid(out),train_target)
-
-        out = model(validation_input)
-        metric.update(torch.sigmoid(out), validation_target)
-        
-        val_loss = criterion(out, validation_target)
-        print(epoch, metric.compute(), train_loss, val_loss)
+      
+        metric.update(torch.sigmoid(out), train_target)
+        print(metric.compute())
         metric.reset()
         
-        if epoch == 199:
-            print(torch.sigmoid(out), validation_target)
+        weight = ((l_t_0 / l_t_1) ** train_target)
+        train_loss = F.binary_cross_entropy_with_logits(out, train_target, weight=weight)
+
+        val_out = model(validation_input)
+        metric.update(torch.sigmoid(val_out), validation_target)
+        print(metric.compute())
+        metric.reset()
+        
+        weight = ((l_t_0 / l_t_1) ** validation_target)
+        val_loss = F.binary_cross_entropy_with_logits(val_out, validation_target, weight=weight)
+        print(train_loss, val_loss)
+        
             
-    #         train_loss = sum(train_losses) / len(train_losses)
+#         train_loss = sum(train_losses) / len(train_losses)
            
-#         print(epoch, batch, train_loss, val_loss, out.min(), out.max())
 #         all_train_losses.append(train_loss)
 #         all_validation_losses.append(val_loss)
 

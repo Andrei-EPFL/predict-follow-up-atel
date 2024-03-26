@@ -42,25 +42,37 @@ def provide_labeled_concepts():
 
     for i, file_ in enumerate(glob.glob("../data/labeled_concepts/ATEL111*")):
         df = pd.read_pickle(file_)
+        df.drop("Unnamed: 0", axis=1, inplace=True)
         if i == 0:
             df_tot = df
         else:
             df_tot = pd.concat((df_tot, df))
 
-        print(df_tot.shape, df.shape)
         
     sample_0 = df_tot[df_tot["Human Accepted"] == "Bad"][scores_].to_numpy()
     sample_1 = df_tot[df_tot["Human Accepted"] == "Good"][scores_].to_numpy()
-    print(sample_0)
+    # print(sample_1, df_tot[df_tot["Human Accepted"] == "Good"].iloc[[2]])
     print(sample_0.shape, sample_1.shape)
     
-    exit()
-    train_input = torch.from_numpy(np.concatenate([sample_0[0:8], sample_1[0:8]])).float()
-    train_label = torch.from_numpy(np.concatenate([np.zeros(8), np.ones(8)])).float()
+    l_t_0 = int(sample_0.shape[0] / 2)
+    l_t_1 = int(sample_1.shape[0] / 2)
     
-    val_input = torch.from_numpy(np.concatenate([sample_0[8:], sample_1[8:]])).float()
-    val_label = torch.from_numpy(np.concatenate([np.zeros(sample_0[8:].shape[0]), np.ones(sample_1[8:].shape[0])])).float()
+    l_v_0 = sample_0.shape[0] - l_t_0
+    l_v_1 = sample_1.shape[0] - l_t_1
     
-    print(train_input.shape, train_label.shape)
-    print(val_input.shape, val_label.shape)
-    return train_input, train_label, val_input, val_label
+    print(l_t_0, l_t_1, l_v_0, l_v_1)
+
+    train_input = torch.from_numpy(np.concatenate([sample_0[0: l_t_0], sample_1[0: l_t_1]])).float()
+    train_label = torch.from_numpy(np.concatenate([np.zeros(l_t_0),    np.ones(l_t_1)    ])).float()
+    
+    train_shuffle = torch.randperm(train_label.shape[0])
+    train_label = train_label[train_shuffle]
+    train_input = train_input[train_shuffle, :]
+    
+    val_input = torch.from_numpy(np.concatenate([sample_0[l_t_0: ], sample_1[l_t_1:]])).float()
+    val_label = torch.from_numpy(np.concatenate([np.zeros(l_v_0),   np.ones(l_v_1)  ])).float()
+    
+    print("Train sample:", train_input.shape, train_label.shape)
+    print("Validation sample:", val_input.shape, val_label.shape)
+    
+    return train_input, train_label, val_input, val_label, l_t_1, l_t_0
