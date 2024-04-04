@@ -15,7 +15,7 @@ def create_dataset():
     first_list  = []
     second_list = []
     for atel_ in first:
-        if os.path.isfile(f"{data_path}/data/data_vectors/ATEL_{atel_[-5:]}.dat.npy"):
+        if os.path.isfile(f"{data_path}/data/data_telesc/ATEL_{atel_[-5:]}.dat.npy"):
             second = connection_df[connection_df["Cited"] == atel_]["ATELNO"].values[0]
             
             if second in second_list:
@@ -28,13 +28,14 @@ def create_dataset():
     target_data = []
     for i, first_ in enumerate(first_list):
         second_ = second_list[i]
-        input_data.append(np.load(f"{data_path}/data/data_vectors/ATEL_{first_[-5:]}.dat.npy")[:-1,:].T)
-        target_data.append(np.load(f"{data_path}/data/data_vectors/ATEL_{second_[-5:]}.dat.npy")[:-1,:].T)        
+        if os.path.isfile(f"{data_path}/data/data_telesc/ATEL_{second_[-5:]}.dat.npy"):
+            input_data.append(np.load(f"{data_path}/data/data_telesc/ATEL_{first_[-5:]}.dat.npy").T)
+            target_data.append(np.load(f"{data_path}/data/data_telesc/ATEL_{second_[-5:]}.dat.npy").T)        
         
     print(len(input_data), input_data[0].shape)
     print(len(target_data), target_data[0].shape)
     
-    return torch.from_numpy(np.array(input_data)).float(), torch.from_numpy(np.array(target_data)).float()
+    return torch.from_numpy(np.array(input_data)).unsqueeze(1).float(), torch.from_numpy(np.array(target_data)).unsqueeze(1).float()
 
 
 def provide_labeled_concepts():

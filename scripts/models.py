@@ -4,7 +4,7 @@ class UNet(torch.nn.Module):
     def __init__(self):
         super().__init__()
 
-        self.unet = torch.nn.Sequential(torch.nn.Conv1d(6, 32, 3, stride=1, padding="same"),
+        self.unet = torch.nn.Sequential(torch.nn.Conv1d(1, 32, 3, stride=1, padding="same"),
                                         torch.nn.BatchNorm1d(32),
                                         torch.nn.ReLU(),
                                         torch.nn.Conv1d(32, 32, 3, stride=1, padding="same"),
@@ -23,7 +23,16 @@ class UNet(torch.nn.Module):
                                         torch.nn.Conv1d(64, 256, 3, stride=1, padding="same"),
                                         torch.nn.BatchNorm1d(256),
                                         torch.nn.ReLU(),
-                                        torch.nn.Conv1d(256, 256, 3, stride=1, padding="same"),
+                                       
+                                        torch.nn.Conv1d(256, 512, 3, stride=1, padding="same"),
+                                        torch.nn.BatchNorm1d(512),
+                                        torch.nn.ReLU(),
+                                        
+                                        torch.nn.Conv1d(512, 512, 3, stride=1, padding="same"),
+                                        torch.nn.BatchNorm1d(512),
+                                        torch.nn.ReLU(),
+                                        
+                                        torch.nn.Conv1d(512, 256, 3, stride=1, padding="same"),
                                         torch.nn.BatchNorm1d(256),
                                         torch.nn.ReLU(),
                                         
@@ -31,6 +40,7 @@ class UNet(torch.nn.Module):
                                         torch.nn.Conv1d(256, 64, 3, stride=1, padding="same"),
                                         torch.nn.BatchNorm1d(64),
                                         torch.nn.ReLU(),
+                                        
                                         torch.nn.Conv1d(64, 64, 3, stride=1, padding="same"),
                                         torch.nn.BatchNorm1d(64),
                                         torch.nn.ReLU(),
@@ -43,8 +53,8 @@ class UNet(torch.nn.Module):
                                         torch.nn.BatchNorm1d(32),
                                         torch.nn.ReLU(),
                                         
-                                        torch.nn.Conv1d(32, 6, 1, stride=1, padding="same"),
-                                        torch.nn.BatchNorm1d(6),
+                                        torch.nn.Conv1d(32, 1, 1, stride=1, padding="same"),
+                                        torch.nn.BatchNorm1d(1),
                                         
                                         # torch.nn.ReLU(),
                                         torch.nn.Sigmoid(),
