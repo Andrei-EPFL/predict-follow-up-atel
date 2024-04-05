@@ -848,3 +848,14 @@ scripts/UNET_MODEL_04_04_2024_30_EPOCHS_BS_2_LR_0.1_2 filter=lfs diff=lfs merge=
 scripts/UNET_MODEL_04_04_2024_30_EPOCHS_BS_2_LR_0.1_3 filter=lfs diff=lfs merge=lfs -text
 data/ATEL_REFERENCES.csv filter=lfs diff=lfs merge=lfs -text
 data/ATEL_TELESCOPES_AS_CONCEPTS.csv filter=lfs diff=lfs merge=lfs -text
+data/target_data_telesc.csv filter=lfs diff=lfs merge=lfs -text
+scripts/UNET_MODEL_05_04_2024_30_EPOCHS_BS_10_LR_0.1_1 filter=lfs diff=lfs merge=lfs -text
+data/input_data_telesc.csv filter=lfs diff=lfs merge=lfs -text
+scripts/UNET_MODEL_05_04_2024_15_EPOCHS_BS_10_LR_1_bijective_data filter=lfs diff=lfs merge=lfs -text
+scripts/UNET_MODEL_05_04_2024_15_EPOCHS_BS_10_LR_0.1_bijective_data filter=lfs diff=lfs merge=lfs -text
+scripts/UNET_MODEL_05_04_2024_15_EPOCHS_BS_10_LR_1_2 filter=lfs diff=lfs merge=lfs -text
+data/input_data_telesc_1.csv filter=lfs diff=lfs merge=lfs -text
+scripts/output1.json filter=lfs diff=lfs merge=lfs -text
+data/target_data_telesc_1.csv filter=lfs diff=lfs merge=lfs -text
+scripts/UNET_2_MODEL_05_04_2024_30_EPOCHS_BS_10_LR_0.1_1 filter=lfs diff=lfs merge=lfs -text
+scripts/input1.json filter=lfs diff=lfs merge=lfs -text

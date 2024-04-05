@@ -19,11 +19,11 @@ def save_dataset(input_f, target_f):
             second = connection_df[connection_df["Cited"] == atel_]["ATELNO"].values[0]
             if os.path.isfile(f"{data_path}/data/data_telesc/ATEL_{second[-5:]}.dat.npy"):
             
-                # if second in second_list:
-                #     continue
-                # else:
-                first_list.append(atel_)
-                second_list.append(second)
+                if second in second_list:
+                    continue
+                else:
+                    first_list.append(atel_)
+                    second_list.append(second)
     
     input_data  = {}
     target_data = {}
@@ -42,8 +42,8 @@ def save_dataset(input_f, target_f):
 
 
 def create_dataset():
-    input_f  = f"{data_path}/data/input_data_telesc.csv"
-    target_f = f"{data_path}/data/target_data_telesc.csv"
+    input_f  = f"{data_path}/data/input_data_telesc_1.csv"
+    target_f = f"{data_path}/data/target_data_telesc_1.csv"
     
     if os.path.isfile(input_f) and os.path.isfile(target_f):
         print("the files exist")

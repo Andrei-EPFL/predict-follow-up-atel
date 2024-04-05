@@ -2,7 +2,7 @@ import torch
 import os
 import argparse
 from torchsummary import summary
-from models import UNet
+from models import UNet, UNet_2
 import numpy as np
 from create_data_sets import create_dataset
 
@@ -24,7 +24,7 @@ pytorch_total_params_rg = sum(p.numel() for p in model.parameters() if p.require
 print(f"Training model of class: {model.__class__.__name__}")
 print(f"The model has: {pytorch_total_params} params and {pytorch_total_params_rg} params that require grad.")
     
-learning_rate=0.1
+learning_rate=1
 criterion = torch.nn.MSELoss()
 criterion1 = torch.nn.L1Loss()
 criterion2 = torch.nn.CrossEntropyLoss()
@@ -33,7 +33,7 @@ scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, 'min', verbose
 
 _input, _target = create_dataset()
 print(_input.size(), _target.size())
-
+# exit()
 train_input  =  _input[0:4000, :, :]
 train_target = _target[0:4000, :, :]
 
@@ -41,7 +41,7 @@ validation_input  =  _input[4000:, :, :]
 validation_target = _target[4000:, :, :]
 print(train_input.min(), train_input.max())
 
-n_epochs = 30
+n_epochs = 15
 batch_size = 10
 
 # print(validation_target.shape)
@@ -94,7 +94,7 @@ for epoch in range(n_epochs):
         
         # print(validation_target[0, :,:], out[0, :,:])
 
-torch.save(model.state_dict(), "./UNET_MODEL_05_04_2024_30_EPOCHS_BS_10_LR_0.1_1")
+torch.save(model.state_dict(), "./UNET_MODEL_05_04_2024_15_EPOCHS_BS_10_LR_1_2")
         
 # with torch.no_grad():
 #     model.eval()
