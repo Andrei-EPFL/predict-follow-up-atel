@@ -45,11 +45,10 @@ def main():
 
 
     for atel_ in atels:
-        print(atel_)
         df_tmp = df_concepts[df_concepts["ATELNO"] == atel_]
         pageids_tmp = df_tmp["PageID"].values
         # concept_score_vector = np.zeros((len(dict_concept_pos.keys()), 6))
-        concept_score_vector = np.zeros((len(dict_concept_pos.keys())) + 1)
+        concept_score_vector = np.zeros((len(dict_concept_pos.keys())) + 3)
 
         for pageid_tmp in pageids_tmp:
             df_tmp_aux = df_tmp[df_tmp["PageID"] == pageid_tmp]

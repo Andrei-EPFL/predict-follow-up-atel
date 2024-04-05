@@ -33,12 +33,12 @@ scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, 'min', verbose
 
 _input, _target = create_dataset()
 print(_input.size(), _target.size())
-exit()
-train_input  =  _input[0:3000, :, :]
-train_target = _target[0:3000, :, :]
 
-validation_input  =  _input[3000:, :, :]
-validation_target = _target[3000:, :, :]
+train_input  =  _input[0:4000, :, :]
+train_target = _target[0:4000, :, :]
+
+validation_input  =  _input[4000:, :, :]
+validation_target = _target[4000:, :, :]
 print(train_input.min(), train_input.max())
 
 n_epochs = 30
@@ -63,11 +63,10 @@ all_validation_losses = []
 
 for epoch in range(n_epochs):
     train_losses = []
-    for batch in range(0, 3000, batch_size):
+    for batch in range(0, 4000, batch_size):
         model.train()
         
         output = model(train_input.narrow(0, batch, batch_size))
-        
         loss = criterion(output, train_target.narrow(0, batch, batch_size))
         # loss0 = 0.01*criterion(output.sum(), train_target.narrow(0, batch, batch_size).sum())
         # loss1 = criterion1(output, train_target.narrow(0, batch, batch_size))
@@ -95,7 +94,7 @@ for epoch in range(n_epochs):
         
         # print(validation_target[0, :,:], out[0, :,:])
 
-torch.save(model.state_dict(), "./UNET_MODEL_04_04_2024_30_EPOCHS_BS_2_LR_0.1_3")
+torch.save(model.state_dict(), "./UNET_MODEL_05_04_2024_30_EPOCHS_BS_10_LR_0.1_1")
         
 # with torch.no_grad():
 #     model.eval()

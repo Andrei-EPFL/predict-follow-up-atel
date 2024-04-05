@@ -6,10 +6,10 @@ import glob
 
 data_path = "/home/jovyan/work/predict-follow-up-atel/"
 
-def create_dataset():
+def save_dataset(input_f, target_f):
     connection_df = pd.read_csv(f"{data_path}/data/ATEL_REFERENCES.csv")
     print(connection_df)
-    first = connection_df["Cited"].values
+    first = np.unique(connection_df["Cited"].values)
     print(len(first))
     
     first_list  = []
@@ -17,26 +17,45 @@ def create_dataset():
     for atel_ in first:
         if os.path.isfile(f"{data_path}/data/data_telesc/ATEL_{atel_[-5:]}.dat.npy"):
             second = connection_df[connection_df["Cited"] == atel_]["ATELNO"].values[0]
+            if os.path.isfile(f"{data_path}/data/data_telesc/ATEL_{second[-5:]}.dat.npy"):
             
-            if second in second_list:
-                continue
-            else:
+                # if second in second_list:
+                #     continue
+                # else:
                 first_list.append(atel_)
                 second_list.append(second)
     
-    input_data  = []
-    target_data = []
+    input_data  = {}
+    target_data = {}
     for i, first_ in enumerate(first_list):
         second_ = second_list[i]
-        if os.path.isfile(f"{data_path}/data/data_telesc/ATEL_{second_[-5:]}.dat.npy"):
-            input_data.append(np.load(f"{data_path}/data/data_telesc/ATEL_{first_[-5:]}.dat.npy").T)
-            target_data.append(np.load(f"{data_path}/data/data_telesc/ATEL_{second_[-5:]}.dat.npy").T)        
-        
-    print(len(input_data), input_data[0].shape, len(first_list))
-    print(len(target_data), target_data[0].shape, len(second_list))
-    return torch.from_numpy(np.array(input_data)).unsqueeze(1).float(), torch.from_numpy(np.array(target_data)).unsqueeze(1).float()
+        input_data[first_ + " " + str(i)]   = np.load(f"{data_path}/data/data_telesc/ATEL_{first_[-5:]}.dat.npy").T
+        target_data[second_ + " " + str(i)] = np.load(f"{data_path}/data/data_telesc/ATEL_{second_[-5:]}.dat.npy").T
+
+    df_i = pd.DataFrame(input_data)
+    df_i.to_csv(input_f, index=False)
+    
+    df_t = pd.DataFrame(target_data)
+    df_t.to_csv(target_f, index=False)
+    print(df_i.shape, df_t.shape, len(first_list), len(second_list))
+    return df_i, df_t
 
 
+def create_dataset():
+    input_f  = f"{data_path}/data/input_data_telesc.csv"
+    target_f = f"{data_path}/data/target_data_telesc.csv"
+    
+    if os.path.isfile(input_f) and os.path.isfile(target_f):
+        print("the files exist")
+        df_i = pd.read_csv(input_f)
+        df_t = pd.read_csv(target_f)
+
+    else:
+        df_i, df_t = save_dataset(input_f, target_f)
+
+    return torch.from_numpy(df_i.to_numpy().T).unsqueeze(1).float(), torch.from_numpy(df_t.to_numpy().T).unsqueeze(1).float()
+    
+    
 def provide_labeled_concepts():
     scores_ = ["SearchScore", "LevenshteinScore", "GraphScore", "OntologyLocalScore" ,"OntologyGlobalScore", "KeywordsScore"]
 

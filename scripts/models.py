@@ -24,18 +24,10 @@ class UNet(torch.nn.Module):
                                         torch.nn.BatchNorm1d(256),
                                         torch.nn.ReLU(),
                                        
-                                        torch.nn.Conv1d(256, 512, 3, stride=1, padding="same"),
-                                        torch.nn.BatchNorm1d(512),
-                                        torch.nn.ReLU(),
-                                        
-                                        torch.nn.Conv1d(512, 512, 3, stride=1, padding="same"),
-                                        torch.nn.BatchNorm1d(512),
-                                        torch.nn.ReLU(),
-                                        
-                                        torch.nn.Conv1d(512, 256, 3, stride=1, padding="same"),
+                                        torch.nn.Conv1d(256, 256, 3, stride=1, padding="same"),
                                         torch.nn.BatchNorm1d(256),
                                         torch.nn.ReLU(),
-                                        
+                                                                                
                                         torch.nn.Upsample(scale_factor=2, mode='nearest'),
                                         torch.nn.Conv1d(256, 64, 3, stride=1, padding="same"),
                                         torch.nn.BatchNorm1d(64),
