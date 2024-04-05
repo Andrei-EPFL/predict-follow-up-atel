@@ -9,7 +9,7 @@ data_path = "/home/jovyan/work/predict-follow-up-atel/"
 def create_dataset():
     connection_df = pd.read_csv(f"{data_path}/data/ATEL_REFERENCES.csv")
     print(connection_df)
-    first = np.unique(connection_df["Cited"].values)
+    first = connection_df["Cited"].values
     print(len(first))
     
     first_list  = []
@@ -32,9 +32,8 @@ def create_dataset():
             input_data.append(np.load(f"{data_path}/data/data_telesc/ATEL_{first_[-5:]}.dat.npy").T)
             target_data.append(np.load(f"{data_path}/data/data_telesc/ATEL_{second_[-5:]}.dat.npy").T)        
         
-    print(len(input_data), input_data[0].shape)
-    print(len(target_data), target_data[0].shape)
-    
+    print(len(input_data), input_data[0].shape, len(first_list))
+    print(len(target_data), target_data[0].shape, len(second_list))
     return torch.from_numpy(np.array(input_data)).unsqueeze(1).float(), torch.from_numpy(np.array(target_data)).unsqueeze(1).float()
 
 

@@ -33,7 +33,7 @@ scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, 'min', verbose
 
 _input, _target = create_dataset()
 print(_input.size(), _target.size())
-
+exit()
 train_input  =  _input[0:3000, :, :]
 train_target = _target[0:3000, :, :]
 
